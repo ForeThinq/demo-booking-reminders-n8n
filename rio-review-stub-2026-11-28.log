@@ -1,0 +1,150 @@
+
+##### MAIN — import shipped files as-is
+  workflow-booking-reminders.json: rc=0 id=alKGrsD87kcux7OI cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  workflow-error-handler.json: rc=0 id=BscWI6IL0oMa2oCs cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+
+##### B1 booking happy path (2 bookings)
+  import rc=0 id=51hzsABtKzgGd5O0 cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  execution error: None
+  nodes ran: Manual Trigger, Seed Test Input, Set — Booking Config, HTTP Request — Fetch Booking Events, Validate & Route, Read Bookings, Read Event Log, Dedupe & Slot Check, Switch — By Event Type, Build Confirmation, Send Booking Confirmation, Append Bookings, Log Row — Confirmed, Append Log Rows
+  BOOKINGS: 2 row(s)
+   - {'bookingRef': 'BK-1001', 'customerName': 'Asha Mehta', 'service': 'Morning Yoga', 'date': '2026-11-16', 'time': '09:00', 'room': 'Studio A', 'status': 'Confirmed'}
+   - {'bookingRef': 'BK-1002', 'customerName': 'Ravi Shah', 'service': 'Spin Class', 'date': '2026-11-16', 'time': '10:00', 'room': 'Studio B', 'status': 'Confirmed'}
+  LOG-ROWS: 2 row(s)
+   - {'Event Type': 'booking', 'Booking Ref': 'BK-1001', 'Status': 'Confirmed', 'Reason': ''}
+   - {'Event Type': 'booking', 'Booking Ref': 'BK-1002', 'Status': 'Confirmed', 'Reason': ''}
+
+##### B2 slot conflict (same date+time+room as seeded booking)
+  import rc=0 id=cEmZ7CeS26sWNQH3 cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  execution error: None
+  nodes ran: Manual Trigger, Seed Test Input, Set — Booking Config, HTTP Request — Fetch Booking Events, Validate & Route, Read Bookings, Read Event Log, Dedupe & Slot Check, Switch — By Event Type, Log Skipped / Needs Review, Append Log Rows
+  bookings appended: None
+  LOG-ROWS: 1 row(s)
+   - {'Event Type': 'booking', 'Booking Ref': 'BK-1003', 'Status': 'Conflict', 'Reason': 'Slot already booked: Studio A on 2026-11-16 at 09:00'}
+
+##### B3 duplicate bookingRef (seeded in Bookings)
+  import rc=0 id=eV1G6eIkpJf0OzLQ cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  execution error: None
+  nodes ran: Manual Trigger, Seed Test Input, Set — Booking Config, HTTP Request — Fetch Booking Events, Validate & Route, Read Bookings, Read Event Log, Dedupe & Slot Check, Switch — By Event Type, Log Skipped / Needs Review, Append Log Rows
+  bookings appended: None
+  LOG-ROWS: 1 row(s)
+   - {'Event Type': 'booking', 'Booking Ref': 'BK-1001', 'Status': 'Duplicate', 'Reason': 'Duplicate booking - bookingRef BK-1001 is already in the Bookings sheet'}
+
+##### B4 invalid events (missing email, impossible date, unknown type)
+  import rc=0 id=LzOEzHozTpW2G2vf cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  execution error: None
+  nodes ran: Manual Trigger, Seed Test Input, Set — Booking Config, HTTP Request — Fetch Booking Events, Validate & Route, Read Bookings, Read Event Log, Dedupe & Slot Check, Switch — By Event Type, Log Skipped / Needs Review, Append Log Rows
+  LOG-ROWS: 3 row(s)
+   - {'Event Type': 'booking', 'Booking Ref': 'BK-1010', 'Status': 'Invalid', 'Reason': 'missing customerEmail'}
+   - {'Event Type': 'booking', 'Booking Ref': 'BK-1011', 'Status': 'Invalid', 'Reason': 'date is not a real YYYY-MM-DD date'}
+   - {'Event Type': 'cancel', 'Booking Ref': 'BK-1012', 'Status': 'Invalid', 'Reason': 'unknown event type: cancel'}
+
+##### B5 reminders 24h + 1h, plus a duplicate 24h (seeded in Log)
+  import rc=0 id=7fauDwrbc9f3Un7f cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  execution error: None
+  nodes ran: Manual Trigger, Seed Test Input, Set — Booking Config, HTTP Request — Fetch Booking Events, Validate & Route, Read Bookings, Read Event Log, Dedupe & Slot Check, Switch — By Event Type, Build Reminder, Send Reminder, Log Row — Reminder Sent, Append Log Rows, Log Skipped / Needs Review
+  REMINDER-SENDS: 1 row(s)
+   - {'customerEmail': 'ravi@example.com', 'subject': 'Reminder — your Spin Class is in about 1 hour (at 10:00)'}
+  LOG-ROWS: 3 row(s)
+   - {'Event Type': 'reminder', 'Booking Ref': 'BK-1002', 'Status': 'Reminder sent', 'Reason': '', 'Reminder Kind': '1h'}
+   - {'Event Type': 'reminder', 'Booking Ref': 'BK-1001', 'Status': 'Duplicate', 'Reason': 'Duplicate reminder - a 24h reminder was already sent for BK-1001', 'Reminder Kind': '24h'}
+   - {'Event Type': 'reminder', 'Booking Ref': 'BK-1001', 'Status': 'Duplicate', 'Reason': 'Duplicate reminder - a 24h reminder was already sent for BK-1001', 'Reminder Kind': '24h'}
+
+##### B6 visit completed -> review request
+  import rc=0 id=XYZxh7OpdU6fWSK6 cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  execution error: None
+  nodes ran: Manual Trigger, Seed Test Input, Set — Booking Config, HTTP Request — Fetch Booking Events, Validate & Route, Read Bookings, Read Event Log, Dedupe & Slot Check, Switch — By Event Type, Build Review Request, Send Review Request, Log Row — Review Requested, Append Log Rows
+  REVIEW-REQUEST-SENDS: 1 row(s)
+   - {'customerEmail': 'kiran@example.com', 'subject': 'How was your visit? Leave us a review'}
+  LOG-ROWS: 1 row(s)
+   - {'Event Type': 'visit_completed', 'Booking Ref': 'BK-1004', 'Status': 'Review requested', 'Reason': ''}
+
+##### B7 review + AI success (stubbed Gemini reply)
+  import rc=0 id=79e3JxKqn7o2Ow27 cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  execution error: None
+  nodes ran: Manual Trigger, Seed Test Input, Set — Booking Config, HTTP Request — Fetch Booking Events, Validate & Route, Read Bookings, Read Event Log, Dedupe & Slot Check, Switch — By Event Type, Build AI Reply Prompt, HTTP Request — Draft Review Reply — Gemini, Validate AI Reply, IF — AI Reply OK?, Log Row — Reply Drafted, Append Log Rows
+  prompt has markers: True | promptText length: 874
+  LOG-ROWS: 1 row(s)
+   - {'Event Type': 'review', 'Booking Ref': 'BK-1005', 'Status': 'Reply drafted', 'Reason': '', 'Detail': 'Draft reply for BK-1005 (tone warm)'}
+
+##### B8 review + AI failure (stubbed Gemini error)
+  import rc=0 id=WElo90pSAqaQlrcf cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  execution error: None
+  nodes ran: Manual Trigger, Seed Test Input, Set — Booking Config, HTTP Request — Fetch Booking Events, Validate & Route, Read Bookings, Read Event Log, Dedupe & Slot Check, Switch — By Event Type, Build AI Reply Prompt, HTTP Request — Draft Review Reply — Gemini, Validate AI Reply, IF — AI Reply OK?, Log Skipped / Needs Review, Append Log Rows
+  LOG-ROWS: 1 row(s)
+   - {'Event Type': 'review', 'Booking Ref': 'BK-1006', 'Status': 'Needs Review', 'Reason': 'Needs review - AI call failed: API key not valid. Please pass a valid API key.'}
+
+##### B9 review with injection text (markers must hold)
+  import rc=0 id=pHuOXjH12BSSKbKl cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  execution error: None
+  nodes ran: Manual Trigger, Seed Test Input, Set — Booking Config, HTTP Request — Fetch Booking Events, Validate & Route, Read Bookings, Read Event Log, Dedupe & Slot Check, Switch — By Event Type, Build AI Reply Prompt, HTTP Request — Draft Review Reply — Gemini, Validate AI Reply, IF — AI Reply OK?, Log Row — Reply Drafted, Append Log Rows
+  prompt has markers: True | injection inside markers: True | data-not-commands line present: True
+  LOG-ROWS: 1 row(s)
+   - {'Event Type': 'review', 'Booking Ref': 'BK-1007', 'Status': 'Reply drafted', 'Reason': ''}
+
+##### B10 LIVE HTTP check — real HTTP node, jsonplaceholder post (not an event)
+  import rc=0 id=HPzv9KNc4MnMcc7t cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  execution error: None
+  nodes ran: Manual Trigger, Seed Test Input, Set — Booking Config, HTTP Request — Fetch Booking Events, Validate & Route, Read Bookings, Read Event Log, Dedupe & Slot Check, Switch — By Event Type, Log Skipped / Needs Review, Append Log Rows
+  LOG-ROWS: 1 row(s)
+   - {'Event Type': '', 'Booking Ref': '', 'Status': 'Invalid', 'Reason': 'unknown event type: (missing)'}
+
+##### B11 send failure — the Reminder Gmail stub throws (shipped retry/error config)
+  import rc=0 id=BlO7MuUxBxDCbI2Y cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  execution error: {'name': 'NodeOperationError', 'level': 'warning', 'shouldReport': True, 'tags': {}, 'timestamp': 1795821745634, 'context': {}, 'functionality': 'regular', 'node': {'id': '4915b413-9310-4342-bd0a-20399ed0bfdb', 'name': 'Stop — Email Send Failed', 'type': 'n8n-nodes-base.stopAndError', 'typeVersion': 1, 'position': [3360, 120], 'parameters': {'errorType': 'errorMessage', 'errorMessage': 'An email send failed after 3 retries — the booking event was not completed. Check the execution and re-run; the event is still in the feed and was not recorded.'}}, 'messages': [], 'message': 'An email send failed after 3 retries — the booking event was not completed. Check the execution and re-run; the event is still in the feed and was not recorded.', 'stack': 'NodeOperationError: An email send failed after 3 retries — the booking event was not completed. Check the execution and re-run; the event is still in the feed and was not recorded.\n    at ExecuteContext.execute (/home/hatch/workspace/n8n-local/node_modules/n8n-nodes-base/nodes/StopAndError/StopAndError.node.ts:91:9)\n    at WorkflowExecute.executeNode (/home/hatch/workspace/n8n-local/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1157:31)\n    at WorkflowExecute.runNode (/home/hatch/workspace/n8n-local/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1459:11)\n    at /home/hatch/workspace/n8n-local/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:2402:27\n    at /home/hatch/workspace/n8n-local/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:2883:11'}
+  nodes ran: Manual Trigger, Seed Test Input, Set — Booking Config, HTTP Request — Fetch Booking Events, Validate & Route, Read Bookings, Read Event Log, Dedupe & Slot Check, Switch — By Event Type, Build Reminder, Send Reminder, Stop — Email Send Failed
+  LOG-ROWS: (node did not run)
+
+##### B12 LIVE fetch failure — real HTTP node, connection refused
+  import rc=0 id=VeYjr8SufOqyXLlT cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  execution error: None
+  nodes ran: Manual Trigger, Seed Test Input, Set — Booking Config, HTTP Request — Fetch Booking Events, Validate & Route, Read Bookings, Read Event Log, Dedupe & Slot Check, Switch — By Event Type, Log Skipped / Needs Review, Append Log Rows
+  LOG-ROWS: 1 row(s)
+   - {'Event Type': 'fetch', 'Booking Ref': '', 'Status': 'Invalid', 'Reason': 'fetch failed: connect ECONNREFUSED 127.0.0.1:9'}
+
+##### B13 LIVE fetch failure — real HTTP node, local server returns 500 + JSON body
+  import rc=0 id=cxc7Shy6XrJtGER6 cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  !! EXEC FAILED: n8n Task Broker's port 5679 is already in use. Do you have another instance of n8n running already?
+ || 
+
+##### E1 error handler with a seeded error (Gmail stubbed)
+  import rc=0 id=mTVI5oRkTNTJTHhs cense SDK] Skipping renewal on init: license cert is not initialized
+Importing 1 workflows...
+Succes
+  execution error: None
+  nodes ran: Manual Trigger, Seed Test Input, Format Error, Send Error Alert — Gmail
+  FORMAT-ERROR: 1 row(s)
+   - {'workflow': 'Booking + Reminders + Review Requests — Forethinq Labs', 'message': 'Test error: HTTP 500 from bookings feed'}
+  alert stub ran: True
+
+Done.

@@ -1,0 +1,87 @@
+{
+  "name": "Booking \u2014 Error Handler (Forethinq Labs)",
+  "nodes": [
+    {
+      "id": "2e57dd76-25a6-4c07-b7b5-b4c9157213f5",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b1d66cd2-cfee-4d76-a5d7-cb633a53c2fd",
+      "name": "Format Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Format Error \u2014 the error workflow's input, into one readable alert row.\nconst e = $input.first().json;\nreturn [{ json: {\n  workflow: (e.workflow && e.workflow.name) || '',\n  message: String(e.message || e.error || JSON.stringify(e).slice(0, 500)),\n  time: new Date().toISOString()\n} }];\n",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "37f71a92-4520-48b5-8bcf-71d6faa119ae",
+      "name": "Send Error Alert \u2014 Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "emailType": "text",
+        "message": "={{ 'Workflow: ' + $json.workflow + '\\nTime: ' + $json.time + '\\nError: ' + $json.message }}",
+        "operation": "send",
+        "options": {},
+        "resource": "message",
+        "sendTo": "YOUR_EMAIL@example.com",
+        "subject": "={{ 'Booking workflow error: ' + $json.workflow }}"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error": {
+      "main": [
+        [
+          {
+            "node": "Send Error Alert \u2014 Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "staticData": null
+}
