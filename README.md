@@ -14,7 +14,7 @@
 
 **What it does, start to finish:** on a schedule (daily 09:00) or a manual run, it fetches booking events from a configurable URL, validates each event by type (email format, real calendar date, HH:MM time, review rating 1–5), dedupes by booking reference against the Bookings sheet, checks the date + time + room against confirmed bookings, and routes by event type. A new booking gets a confirmation email and a row in the `Bookings` tab. A reminder due (24h or 1h) gets a reminder email — never twice for the same booking and kind. A completed visit gets a review-request email with the business's review link. A new review gets a Gemini draft reply, validated field by field; a bad draft or a failed AI call goes to a "Needs Review" log row, never to a made-up reply. Drafts are for human approval — nothing is sent to the reviewer automatically.
 
-**Who it is for:** a small service business (fitness studio, salon, clinic) that takes bookings and wants confirmations, reminders and review follow-up handled automatically, and a freelancer who wants to sell exactly that.
+**Who it is for:** a small service business (fitness studio, salon, clinic) that takes bookings and wants confirmations, reminders and review follow-up handled automatically.
 
 **What you get:** the workflow, an error handler, sample events for every path, unit tests and a full in-n8n test record. Everything runs on sample or fake data; no real credentials are in the repo.
 
@@ -96,14 +96,11 @@ n8n 2.46.6 · Google Sheets · Gmail · Gemini 3.1 Flash-Lite (review-reply draf
 
 | File | What it is |
 | --- | --- |
-| `PLAN.md` | Problem, scope, design (node list) |
 | `workflow-booking-reminders.json` | Main workflow (29 nodes) |
 | `workflow-error-handler.json` | Error handler (3 nodes) |
-| `build_workflows.py` | Generator that builds the two workflow JSONs |
 | `test_logic.js` | Unit tests mirroring the workflow logic (46 assertions) |
 | `run_stub.py` | In-n8n stub-run driver |
 | `TEST-RESULTS.md` | Unit results + the in-n8n stub run record + Rio's review |
-| `stub-runs-2026-11-14.log` | Raw log, in-n8n stub run |
 | `sample-events.json` | Sample booking events for every path |
 | `assets/badges/` | Self-hosted README badges (n8n, Google Sheets, Gmail) |
 
@@ -113,7 +110,7 @@ n8n 2.46.6 · Google Sheets · Gmail · Gemini 3.1 Flash-Lite (review-reply draf
 
 - **Tested live:** the real HTTP node against jsonplaceholder (a non-event payload, logged Invalid end to end); a live connection-refused fetch (Invalid log row "fetch failed: connect ECONNREFUSED 127.0.0.1:9"); a live HTTP 500 with a JSON body from a local server (Invalid log row "fetch failed: 500 - ..."); unit tests on the real logic (46/46).
 - **Tested with stubbed nodes:** the HTTP fetch for the sample events, the Gemini call (fixed reply and fixed error), the Google Sheets read/append nodes, and the Gmail send nodes (Code passthrough stubs; one Gmail stub throws to verify the loud-stop path).
-- **Still needs a live test:** a real Google Sheet (append + read with real credentials); real Gmail sends; a real Gemini key drafting a reply; a real bookings feed URL; Akshay's local n8n import and run.
+- **Still needs a live test:** a real Google Sheet (append + read with real credentials); real Gmail sends; a real Gemini key drafting a reply; a real bookings feed URL; a local n8n import and run.
 
 ## Known limits
 
@@ -124,3 +121,7 @@ n8n 2.46.6 · Google Sheets · Gmail · Gemini 3.1 Flash-Lite (review-reply draf
 - Rescheduling and cancellation are not event types yet; a changed booking comes in as a new event and the business handles it by hand.
 - A failed send stops the run loudly (Stop node + error workflow) and the event is retried on the next sweep — but the run does not continue with the remaining events in that batch.
 - The Gemini draft is validated, but a plausible-sounding wrong reply (right shape, wrong facts) still needs the human who approves the draft to catch it. Drafts are never sent automatically.
+
+---
+
+Built by [Forethinq Labs](https://github.com/ForeThinq). Want this for your business? 📧 forethinq@gmail.com
