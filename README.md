@@ -5,6 +5,7 @@
 ![n8n](assets/badges/n8n.svg)
 ![Google Sheets](assets/badges/sheets.svg)
 ![Gmail](assets/badges/gmail.svg)
+![Gemini](assets/badges/gemini.svg)
 
 ## What this is
 
@@ -100,9 +101,9 @@ n8n 2.46.6 · Google Sheets · Gmail · Gemini 3.1 Flash-Lite (review-reply draf
 | `workflow-error-handler.json` | Error handler (3 nodes) |
 | `test_logic.js` | Unit tests mirroring the workflow logic (46 assertions) |
 | `run_stub.py` | In-n8n stub-run driver |
-| `TEST-RESULTS.md` | Unit results + the in-n8n stub run record + Rio's review |
+| `TEST-RESULTS.md` | Unit results + the in-n8n stub run record |
 | `sample-events.json` | Sample booking events for every path |
-| `assets/badges/` | Self-hosted README badges (n8n, Google Sheets, Gmail) |
+| `assets/badges/` | Self-hosted README badges (n8n, Google Sheets, Gmail, Gemini) |
 
 ## Tested on
 
